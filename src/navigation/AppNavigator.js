@@ -2,12 +2,16 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-// Importe as telas de Autenticação
+// Telas de Auth
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 
-// Importe o NAVEGADOR DE ABAS que acabamos de criar
+// Navegador de Abas
 import MainTabNavigator from './MainTabNavigator'; 
+
+// Telas de Formulário
+import AdicionarCartaoScreen from '../screens/AdicionarCartaoScreen';
+import RecarregarCartaoScreen from '../screens/RecarregarCartaoScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -15,19 +19,40 @@ const AppNavigator = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        // Começa sempre na tela de Login
         initialRouteName="Login" 
         screenOptions={{
-          headerShown: false // Esconde o cabeçalho em todas as telas
+          headerShown: false // Esconde o cabeçalho por padrão
         }}
       >
         {/* Telas da pilha de Autenticação */}
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Register" component={RegisterScreen} />
         
-        {/* Tela Principal (que é o Navegador de Abas) */}
-        {/* Quando navegamos para "MainApp", ele abre o Tab Navigator */}
+        {/* O App principal (que é o Navegador de Abas) */}
         <Stack.Screen name="MainApp" component={MainTabNavigator} />
+
+        {/* Telas de Formulário (empilhadas sobre as abas) */}
+        <Stack.Screen 
+          name="AdicionarCartao" 
+          component={AdicionarCartaoScreen} 
+          // Mostra um cabeçalho simples nestas telas
+          options={{ 
+            headerShown: true, 
+            title: 'Adicionar Cartão',
+            headerStyle: { backgroundColor: '#3F51B5' },
+            headerTintColor: '#fff',
+          }} 
+        />
+        <Stack.Screen 
+          name="RecarregarCartao" 
+          component={RecarregarCartaoScreen} 
+          options={{ 
+            headerShown: true, 
+            title: 'Recarregar Cartão',
+            headerStyle: { backgroundColor: '#3F51B5' },
+            headerTintColor: '#fff',
+          }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

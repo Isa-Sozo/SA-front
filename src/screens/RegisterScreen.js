@@ -16,21 +16,22 @@ const RegisterScreen = () => {
   const navigation = useNavigation();
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
-  const [cpf, setCpf] = useState('');
+  // Assumindo que seu backend não pede mais o CPF (baseado no controller)
   const [senha, setSenha] = useState('');
   const [confirmaSenha, setConfirmaSenha] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleRegister = async () => {
-    if (!nome || !email || !cpf || !senha) {
+    if (!nome || !email || !senha) {
       Alert.alert('Erro', 'Por favor, preencha todos os campos.');
       return;
     }
-
     if (senha !== confirmaSenha) {
       Alert.alert('Erro', 'As senhas não coincidem.');
       return;
     }
 
+    setIsLoading(true);
     try {
       const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
@@ -38,10 +39,8 @@ const RegisterScreen = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          // Envie os campos que seu backend espera
           nome,
           email,
-          cpf,
           senha,
         }),
       });
@@ -52,11 +51,13 @@ const RegisterScreen = () => {
         Alert.alert('Sucesso', 'Conta criada! Faça o login.');
         navigation.navigate('Login'); // Volta para a tela de Login
       } else {
-        Alert.alert('Erro no Cadastro', data.message || 'Não foi possível criar a conta.');
+        Alert.alert('Erro no Cadastro', data.mensagem || 'Não foi possível criar a conta.');
       }
     } catch (error) {
       console.error(error);
       Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -64,23 +65,22 @@ const RegisterScreen = () => {
     <View style={styles.container}>
       <Text style={styles.title}>Criar conta</Text>
 
-      <TextInput style={styles.input} placeholder="Nome completo" value={nome} onChangeText={setNome} />
-      <TextInput style={styles.input} placeholder="nome de usuário/email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-      <TextInput style={styles.input} placeholder="CPF do usuário" value={cpf} onChangeText={setCpf} keyboardType="numeric" />
-      <TextInput style={styles.input} placeholder="crie uma senha" value={senha} onChangeText={setSenha} secureTextEntry />
-      <TextInput style={styles.input} placeholder="confirme sua senha" value={confirmaSenha} onChangeText={setConfirmaSenha} secureTextEntry />
+      <TextInput style={styles.input} placeholder="Nome completo" value={nome} onChangeText={setNome} editable={!isLoading} />
+      <TextInput style={styles.input} placeholder="nome de usuário/email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" editable={!isLoading} />
+      <TextInput style={styles.input} placeholder="crie uma senha" value={senha} onChangeText={setSenha} secureTextEntry editable={!isLoading} />
+      <TextInput style={styles.input} placeholder="confirme sua senha" value={confirmaSenha} onChangeText={setConfirmaSenha} secureTextEntry editable={!isLoading} />
 
-      <Button title="ENVIAR" onPress={handleRegister} />
-
+      <Button title={isLoading ? 'Enviando...' : 'ENVIAR'} onPress={handleRegister} disabled={isLoading} />
+      <View style={{ marginTop: 10 }} />
       <Button 
         title="Já possui conta? Faça login"
         onPress={() => navigation.navigate('Login')} // Volta para Login
+        disabled={isLoading}
       />
     </View>
   );
 };
 
-// (Use os mesmos estilos do LoginScreen)
 const styles = StyleSheet.create({
     container: {
       flex: 1,

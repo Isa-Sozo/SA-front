@@ -31,11 +31,10 @@ const MainTabNavigator = () => {
         // Define a cor da aba ativa (baseado no seu design)
         tabBarActiveTintColor: '#3F51B5',
         tabBarInactiveTintColor: 'gray',
-        // Esconde o cabeçalho do Tab Navigator (pois a HomeScreen já tem o dela)
+        // Esconde o cabeçalho do Tab Navigator (pois nossas telas têm o próprio)
         headerShown: false,
       })}
     >
-      {/* Suas três abas principais */}
       <Tab.Screen 
         name="Empresas" 
         component={HomeScreen} 

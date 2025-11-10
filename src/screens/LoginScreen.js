@@ -1,33 +1,31 @@
 import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  TextInput, 
+import {
+  View,
+  Text,
+  TextInput,
   Button,
-  StyleSheet, 
+  StyleSheet,
   Alert,
   Platform,
-  ActivityIndicator // Importa o ActivityIndicator
+  ActivityIndicator
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native'; // Para navegar
+import { useNavigation } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// A mesma lógica de URL da sua lista de empresas
 const API_BASE_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
 
 const LoginScreen = () => {
   const navigation = useNavigation();
-  const [email, setEmail] = useState(''); // Seu campo é "nome de usuário/email"
+  const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
-  const [isLoading, setIsLoading] = useState(false); // Estado de loading
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
     if (!email || !senha) {
       Alert.alert('Erro', 'Por favor, preencha todos os campos.');
       return;
     }
-
-    // Inicia o loading
-    setIsLoading(true); 
+    setIsLoading(true);
 
     try {
       const response = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -36,32 +34,31 @@ const LoginScreen = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: email, 
+          email: email,
           senha: senha,
         }),
       });
 
       const data = await response.json();
 
-      if (response.ok) { // Status 200-299
-        // Sucesso!
+      if (response.ok) {
         Alert.alert('Sucesso', 'Login realizado!');
         
-        // --- MUDANÇA AQUI ---
-        // Navega para o "MainApp" (que contém as abas)
-        // em vez de "Home".
+        // Salva o Token
+        await AsyncStorage.setItem('userToken', data.token);
+        // Salva o ID do usuário (do obj 'usuario' da sua resposta)
+        await AsyncStorage.setItem('userId', data.usuario.id.toString());
+
         navigation.replace('MainApp');
 
       } else {
-        // Leia "data.mensagem" (do seu backend)
         Alert.alert('Falha no Login', data.mensagem || 'Email ou senha inválidos.');
       }
     } catch (error) {
-      console.error("ERRO DE CONEXÃO NO LOGIN:", error); 
-      Alert.alert('Erro de Rede', 'Não foi possível conectar ao servidor. Verifique sua URL e se o servidor está rodando.');
+      console.error("ERRO DE CONEXÃO NO LOGIN:", error);
+      Alert.alert('Erro de Rede', 'Não foi possível conectar ao servidor.');
     } finally {
-      // Para o loading, independente de sucesso ou falha
-      setIsLoading(false); 
+      setIsLoading(false);
     }
   };
 
@@ -76,7 +73,7 @@ const LoginScreen = () => {
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
-        editable={!isLoading} // Desabilita input durante o loading
+        editable={!isLoading}
       />
       
       <TextInput
@@ -85,20 +82,19 @@ const LoginScreen = () => {
         value={senha}
         onChangeText={setSenha}
         secureTextEntry
-        editable={!isLoading} // Desabilita input durante o loading
+        editable={!isLoading}
       />
 
-      {/* Mostra ou o botão ou o "carregando" */}
       {isLoading ? (
         <ActivityIndicator size="large" color="#3F51B5" />
       ) : (
         <>
           <Button title="ENTRAR" onPress={handleLogin} />
           <View style={{ marginTop: 10 }} />
-          <Button 
+          <Button
             title="Não tem conta ainda? Crie uma"
             onPress={() => navigation.navigate('Register')}
-            disabled={isLoading} // Desabilita botão durante o loading
+            disabled={isLoading}
           />
         </>
       )}
@@ -111,7 +107,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: 20,
-    backgroundColor: '#C5CAE9' // Cor parecida com a sua
+    backgroundColor: '#C5CAE9'
   },
   title: {
     fontSize: 32,
